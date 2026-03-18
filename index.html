@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI时代，你的不可替代值有多少？</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* 欢迎页 */
+        .welcome-page {
+            text-align: center;
+            padding-top: 60px;
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #f5af19, #f12711);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            text-shadow: 0 0 30px rgba(245, 175, 25, 0.3);
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: #a0aec0;
+            margin-bottom: 50px;
+            line-height: 1.6;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #f5af19, #f12711);
+            color: white;
+            border: none;
+            padding: 20px 80px;
+            font-size: 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(245, 175, 25, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: pulse 2s infinite;
+        }
+
+        .start-btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 10px 30px rgba(245, 175, 25, 0.4); }
+            50% { box-shadow: 0 10px 50px rgba(245, 175, 25, 0.6); }
+        }
+
+        /* 题目页 */
+        .question-page {
+            padding-top: 40px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f5af19, #f12711);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-number {
+            font-size: 18px;
+            color: #f5af19;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 28px;
+            line-height: 1.5;
+            margin-bottom: 40px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 25px 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 20px;
+            line-height: 1.4;
+        }
+
+        .option:hover {
+            background: rgba(245, 175, 25, 0.1);
+            border-color: #f5af19;
+            transform: translateX(10px);
+        }
+
+        .option:active {
+            transform: scale(0.98);
+        }
+
+        /* 计算页 */
+        .calculating-page {
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        .loading-text {
+            font-size: 32px;
+            margin-bottom: 30px;
+        }
+
+        .loading-dots {
+            display: inline-block;
+        }
+
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(245, 175, 25, 0.3);
+            border-top: 4px solid #f5af19;
+            border-radius: 50%;
+            margin: 0 auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 报告页 */
+        .report-page {
+            padding-top: 30px;
+        }
+
+        .report-card {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5));
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .report-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .report-title {
+            font-size: 24px;
+            color: #a0aec0;
+            margin-bottom: 10px;
+        }
+
+        .score-display {
+            font-size: 120px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #f5af19, #f12711);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin: 20px 0;
+        }
+
+        .score-type {
+            font-size: 36px;
+            font-weight: bold;
+            padding: 10px 30px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .score-type.scarce {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            color: white;
+        }
+
+        .score-type.growth {
+            background: linear-gradient(135deg, #4299e1, #2b6cb0);
+            color: white;
+        }
+
+        .score-type.potential {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+        }
+
+        .score-type.awakening {
+            background: linear-gradient(135deg, #718096, #4a5568);
+            color: white;
+        }
+
+        .radar-chart-container {
+            width: 100%;
+            height: 400px;
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .radar-chart {
+            width: 350px;
+            height: 350px;
+        }
+
+        .report-description {
+            font-size: 22px;
+            line-height: 1.8;
+            color: #e2e8f0;
+            margin-bottom: 30px;
+        }
+
+        .report-tips {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .report-tips-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #f5af19;
+        }
+
+        .report-tips-item {
+            font-size: 20px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .report-tips-item::before {
+            content: '•';
+            position: absolute;
+            left: 10px;
+            color: #f5af19;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #f5af19, #f12711);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 22px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .action-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(245, 175, 25, 0.5);
+        }
+
+        .share-hint {
+            text-align: center;
+            font-size: 18px;
+            color: #a0aec0;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        /* 光晕效果 */
+        .glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .glow-1 {
+            background: rgba(245, 175, 25, 0.3);
+            top: -100px;
+            right: -100px;
+        }
+
+        .glow-2 {
+            background: rgba(241, 39, 17, 0.2);
+            bottom: -100px;
+            left: -100px;
+        }
+
+        /* 网格背景 */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -2;
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <div class="container">
+        <!-- 欢迎页 -->
+        <div class="page active welcome-page" id="welcomePage">
+            <h1 class="title">AI 时代<br>你的不可替代值<br>有多少？</h1>
+            <p class="subtitle">7道题 · 30秒 · 生成你的专属报告</p>
+            <button class="start-btn" onclick="startTest()">开始测试</button>
+        </div>
+
+        <!-- 题目页 -->
+        <div class="page question-page" id="questionPage">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="question-number" id="questionNumber">问题 1/7</p>
+            <h2 class="question-text" id="questionText"></h2>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+
+        <!-- 计算页 -->
+        <div class="page calculating-page" id="calculatingPage">
+            <div class="spinner"></div>
+            <p class="loading-text">正在分析你的能力模型<span class="loading-dots"></span></p>
+            <p style="color: #a0aec0; font-size: 18px; margin-top: 20px;">预计需要 2 秒</p>
+        </div>
+
+        <!-- 报告页 -->
+        <div class="page report-page" id="reportPage">
+            <div class="report-card">
+                <div class="report-header">
+                    <p class="report-title">你的不可替代值是</p>
+                    <div class="score-display" id="scoreDisplay"></div>
+                    <div class="score-type" id="scoreType"></div>
+                </div>
+
+                <div class="radar-chart-container">
+                    <canvas id="radarChart" class="radar-chart"></canvas>
+                </div>
+
+                <p class="report-description" id="reportDescription"></p>
+
+                <div class="report-tips">
+                    <p class="report-tips-title">提升建议</p>
+                    <div id="tipsContainer"></div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="scrollToTop()">长按保存报告图</button>
+                    <button class="action-btn secondary" onclick="restartTest()">重新测试</button>
+                </div>
+
+                <p class="share-hint">📱 截图分享给你的朋友，看看他们是什么等级</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "当AI工具能完成你的工作时，你的第一反应是？",
+                options: [
+                    { text: "立即学习，主动去掌握它", score: 100 },
+                    { text: "有点担忧，但还是想了解一下", score: 75 },
+                    { text: "暂时观望，看别人怎么用", score: 50 },
+                    { text: "抗拒使用，还是相信自己", score: 25 }
+                ]
+            },
+            {
+                text: "你最近3个月学习过哪些新技能？（多选）",
+                options: [
+                    { text: "AI工具、编程、数据分析等硬技能", score: 100 },
+                    { text: "项目管理、沟通协作等软技能", score: 75 },
+                    { text: "行业知识、专业知识", score: 50 },
+                    { text: "没什么特别的学习", score: 25 }
+                ]
+            },
+            {
+                text: "你的工作内容有多少是创造性、决策性的？",
+                options: [
+                    { text: "超过80%，主要是策略和创新", score: 100 },
+                    { text: "50-80%，有一定创造空间", score: 75 },
+                    { text: "20-50%，以执行为主", score: 50 },
+                    { text: "低于20%，重复性工作居多", score: 25 }
+                ]
+            },
+            {
+                text: "你是否能把AI工具整合到现有工作流中？",
+                options: [
+                    { text: "已经深度整合，效率提升明显", score: 100 },
+                    { text: "尝试过几次，还在摸索中", score: 75 },
+                    { text: "想用，但不知道从何入手", score: 50 },
+                    { text: "从没用过，也不打算用", score: 25 }
+                ]
+            },
+            {
+                text: "你的行业领域专业知识有多深？",
+                options: [
+                    { text: "行业专家，被同行认可", score: 100 },
+                    { text: "深耕多年，有扎实积累", score: 75 },
+                    { text: "有一定了解，还在成长中", score: 50 },
+                    { text: "刚入行或跨界不久", score: 25 }
+                ]
+            },
+            {
+                text: "你的沟通协作能力如何？",
+                options: [
+                    { text: "擅长整合资源，推动跨部门协作", score: 100 },
+                    { text: "能清晰表达，有效协调", score: 75 },
+                    { text: "基本沟通没问题", score: 50 },
+                    { text: "更习惯独立完成工作", score: 25 }
+                ]
+            },
+            {
+                text: "面对AI时代的到来，你的策略是？",
+                options: [
+                    { text: "主动拥抱，快速迭代自己的能力", score: 100 },
+                    { text: "保持关注，适时调整", score: 75 },
+                    { text: "顺其自然，边做边看", score: 50 },
+                    { text: "担心焦虑，但不知道怎么办", score: 25 }
+                ]
+            }
+        ];
+
+        const scoreTypes = [
+            { type: 'scarce', name: '稀缺型', min: 90, color: '#e53e3e', description: '你是AI时代的领跑者。你的不可替代值极高，因为你不只是会用工具，更能整合AI创造出独特价值。保持这种持续学习和创新的势头。', tips: ['深耕细分领域，成为行业标杆', '分享你的AI实践经验，建立个人影响力', '关注前沿技术趋势，保持领先'] },
+            { type: 'growth', name: '成长型', min: 70, color: '#4299e1', description: '你正在快速成长中。你有强烈的学习意愿和不错的行动力，只要持续投入，很快就能突破瓶颈。你的不可替代值正在稳步上升。', tips: ['选择一个AI工具深入学习，而不是浅尝辄止', '在工作中主动寻找AI应用场景', '建立定期复盘习惯，追踪自己的成长'] },
+            { type: 'potential', name: '潜力型', min: 50, color: '#ed8936', description: '你有很大的成长空间。你已经意识到AI的重要性，但还需要更多实际行动。从小处着手，逐步建立自己的AI工作流，不可替代值就会提升。', tips: ['每天花15分钟了解一个AI新功能', '选择一个重复性任务，尝试用AI优化', '加入AI学习社群，找到同伴一起成长'] },
+            { type: 'awakening', name: '觉醒型', min: 0, color: '#718096', description: '这是一个新的开始。你刚刚意识到AI时代的变化，这本身就是一个重要的觉醒。不要焦虑，从现在开始行动，你还有足够的时间提升。', tips: ['先了解AI的基本概念，消除恐惧', '从最简单的AI工具开始尝试', '找到1-2个你感兴趣的AI应用案例'] }
+        ];
+
+        let currentQuestion = 0;
+        let scores = [];
+        let dimensionScores = [0, 0, 0, 0, 0]; // AI应用、持续学习、专业深度、沟通协作、创新思维
+
+        function startTest() {
+            document.getElementById('welcomePage').classList.remove('active');
+            document.getElementById('questionPage').classList.add('active');
+            showQuestion(0);
+        }
+
+        function showQuestion(index) {
+            currentQuestion = index;
+            const question = questions[index];
+            
+            document.getElementById('questionNumber').textContent = `问题 ${index + 1}/7`;
+            document.getElementById('progressFill').style.width = `${((index) / 7) * 100}%`;
+            document.getElementById('questionText').textContent = question.text;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, optionIndex) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option.text;
+                optionDiv.onclick = () => selectOption(option.score, optionIndex);
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        function selectOption(score, optionIndex) {
+            scores.push(score);
+            
+            // 根据问题类型累加维度分数
+            const dimensionIndex = currentQuestion % 5;
+            dimensionScores[dimensionIndex] += score;
+            
+            if (currentQuestion < questions.length - 1) {
+                showQuestion(currentQuestion + 1);
+            } else {
+                showCalculating();
+            }
+        }
+
+        function showCalculating() {
+            document.getElementById('questionPage').classList.remove('active');
+            document.getElementById('calculatingPage').classList.add('active');
+            
+            setTimeout(() => {
+                calculateResult();
+            }, 2000);
+        }
+
+        function calculateResult() {
+            const totalScore = Math.round(scores.reduce((a, b) => a + b, 0) / 7);
+            
+            // 归一化维度分数到0-100
+            const normalizedDimensions = dimensionScores.map((score, index) => {
+                const expected = Math.round(scores.reduce((a, b) => a + b, 0) / 7);
+                return Math.min(100, Math.max(20, Math.round((score / (expected || 50)) * 100)));
+            });
+            
+            const scoreType = scoreTypes.find(st => totalScore >= st.min) || scoreTypes[scoreTypes.length - 1];
+            
+            document.getElementById('calculatingPage').classList.remove('active');
+            document.getElementById('reportPage').classList.add('active');
+            
+            document.getElementById('scoreDisplay').textContent = totalScore;
+            document.getElementById('scoreType').textContent = scoreType.name;
+            document.getElementById('scoreType').className = `score-type ${scoreType.type}`;
+            document.getElementById('reportDescription').textContent = scoreType.description;
+            
+            const tipsContainer = document.getElementById('tipsContainer');
+            tipsContainer.innerHTML = scoreType.tips.map(tip => `<div class="report-tips-item">${tip}</div>`).join('');
+            
+            drawRadarChart(normalizedDimensions, scoreType.color);
+            
+            // 触发礼花效果
+            if (totalScore >= 90) {
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#f5af19', '#f12711', '#ffffff']
+                });
+            }
+        }
+
+        function drawRadarChart(scores, color) {
+            const canvas = document.getElementById('radarChart');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置canvas分辨率
+            canvas.width = 700;
+            canvas.height = 700;
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 250;
+            
+            const dimensions = ['AI应用', '持续学习', '专业深度', '沟通协作', '创新思维'];
+            const numSides = 5;
+            const angle = (2 * Math.PI) / numSides;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制背景网格（五层同心五边形）
+            for (let level = 1; level <= 5; level++) {
+                ctx.beginPath();
+                for (let i = 0; i <= numSides; i++) {
+                    const r = (radius * level) / 5;
+                    const x = centerX + r * Math.cos(i * angle - Math.PI / 2);
+                    const y = centerY + r * Math.sin(i * angle - Math.PI / 2);
+                    
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.closePath();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            // 绘制轴线
+            for (let i = 0; i < numSides; i++) {
+                const x = centerX + radius * Math.cos(i * angle - Math.PI / 2);
+                const y = centerY + radius * Math.sin(i * angle - Math.PI / 2);
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x, y);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // 绘制标签
+                const labelRadius = radius + 40;
+                const labelX = centerX + labelRadius * Math.cos(i * angle - Math.PI / 2);
+                const labelY = centerY + labelRadius * Math.sin(i * angle - Math.PI / 2);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(dimensions[i], labelX, labelY);
+            }
+            
+            // 绘制数据区域
+            ctx.beginPath();
+            for (let i = 0; i <= numSides; i++) {
+                const r = (scores[i % 5] / 100) * radius;
+                const x = centerX + r * Math.cos(i * angle - Math.PI / 2);
+                const y = centerY + r * Math.sin(i * angle - Math.PI / 2);
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.closePath();
+            
+            // 填充渐变
+            const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+            gradient.addColorStop(0, color + '80');
+            gradient.addColorStop(1, color + '40');
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            
+            // 描边
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            // 绘制数据点
+            for (let i = 0; i < numSides; i++) {
+                const r = (scores[i] / 100) * radius;
+                const x = centerX + r * Math.cos(i * angle - Math.PI / 2);
+                const y = centerY + r * Math.sin(i * angle - Math.PI / 2);
+                
+                // 外圈发光
+                ctx.beginPath();
+                ctx.arc(x, y, 12, 0, 2 * Math.PI);
+                ctx.fillStyle = color + '60';
+                ctx.fill();
+                
+                // 内圈实心
+                ctx.beginPath();
+                ctx.arc(x, y, 6, 0, 2 * Math.PI);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            scores = [];
+            dimensionScores = [0, 0, 0, 0, 0];
+            
+            document.getElementById('reportPage').classList.remove('active');
+            document.getElementById('welcomePage').classList.add('active');
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
